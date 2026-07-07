@@ -1,0 +1,125 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>VoiceOS — AI Voice Workforce</title>
+<style>
+:root{--bg:#0a0a0c;--surface:#111118;--border:#1e1e2a;--text:#e4e4f0;--muted:#7c7c94;--accent:#f59e0b;--accent2:#f97316;--green:#10b981;--red:#ef4444;--blue:#3b82f6;--pink:#ec4899}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,sans-serif;display:flex;height:100vh;overflow:hidden}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes wave{0%,100%{height:6px}50%{height:28px}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{0%,100%{box-shadow:0 0 5px rgba(245,158,11,0.2)}50%{box-shadow:0 0 20px rgba(245,158,11,0.4)}}
+.sidebar{width:260px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.25rem;gap:0.12rem;flex-shrink:0;overflow-y:auto}
+.sidebar .logo{font-size:1.35rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:0.3rem}
+.sidebar .subtitle{font-size:0.65rem;color:var(--muted);margin-bottom:1rem}
+.sidebar .section-label{font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin:0.7rem 0 0.2rem;padding-left:0.5rem;font-weight:600}
+.sidebar button{display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0.75rem;border-radius:9px;color:var(--muted);font-size:0.83rem;transition:all 0.2s;border:none;background:none;cursor:pointer;width:100%;text-align:left;font-family:inherit}
+.sidebar button:hover{background:rgba(255,255,255,0.03);color:var(--text)}
+.sidebar button.active{background:rgba(245,158,11,0.12);color:var(--accent);font-weight:600}
+.sidebar .badge{background:var(--accent);color:#000;font-size:0.6rem;padding:0.1rem 0.4rem;border-radius:8px;font-weight:700;margin-left:auto}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0.55rem 1.5rem;border-bottom:1px solid var(--border);background:var(--surface);gap:1rem;flex-shrink:0}
+.topbar .search-box{display:flex;align-items:center;gap:0.5rem;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:0.45rem 0.75rem;flex:1;max-width:400px}
+.topbar .search-box input{background:none;border:none;color:var(--text);font-family:inherit;font-size:0.85rem;width:100%;outline:none}
+.topbar kbd{background:rgba(255,255,255,0.05);padding:0.15rem 0.4rem;border-radius:4px;font-size:0.7rem;color:var(--muted)}
+.status-pill{display:flex;align-items:center;gap:0.4rem;padding:0.3rem 0.7rem;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:20px;font-size:0.7rem;color:var(--green)}
+.status-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.content{flex:1;padding:1.5rem;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-content:start}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;animation:fadeIn 0.35s ease}
+.panel h3{font-size:0.78rem;font-weight:600;margin-bottom:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.3px;display:flex;align-items:center;gap:0.5rem}
+.panel.full{grid-column:1/-1}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:0.7rem}
+.stat-card{background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;padding:0.9rem;text-align:center;transition:all 0.2s}
+.stat-card:hover{background:rgba(255,255,255,0.04)}
+.stat-card .num{font-size:1.4rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-card .label{font-size:0.68rem;color:var(--muted);margin-top:0.15rem}
+.stat-card.up .num{background:linear-gradient(135deg,var(--green),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+table{width:100%;border-collapse:collapse;font-size:0.78rem}
+th{color:var(--accent);font-weight:600;text-align:left;padding:0.5rem 0.5rem;border-bottom:1px solid var(--border);font-size:0.68rem;text-transform:uppercase}
+td{padding:0.5rem 0.5rem;border-bottom:1px solid rgba(255,255,255,0.02)}
+tr.clickable{cursor:pointer}tr.clickable:hover{background:rgba(245,158,11,0.04)}
+.btn{display:inline-flex;align-items:center;gap:0.35rem;padding:0.45rem 0.9rem;border-radius:8px;font-family:inherit;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.2s;border:none}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 25px rgba(245,158,11,0.3)}
+.btn-sm{padding:0.3rem 0.6rem;font-size:0.7rem}
+.btn-xs{padding:0.2rem 0.45rem;font-size:0.65rem;border-radius:6px}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--accent)}
+.tag{display:inline-block;padding:0.18rem 0.45rem;border-radius:5px;font-size:0.68rem;font-weight:600}
+.tag-green{background:rgba(16,185,129,0.15);color:var(--green)}
+.tag-yellow{background:rgba(245,158,11,0.15);color:var(--accent)}
+.tag-blue{background:rgba(59,130,246,0.15);color:var(--blue)}
+.voice-wave{display:flex;gap:2px;align-items:flex-end;height:40px}
+.voice-wave span{width:4px;background:var(--accent);border-radius:2px;animation:wave 0.7s ease-in-out infinite}
+.voice-wave span:nth-child(1){animation-delay:0s;height:12px}.voice-wave span:nth-child(2){animation-delay:0.08s;height:24px}
+.voice-wave span:nth-child(3){animation-delay:0.16s;height:18px}.voice-wave span:nth-child(4){animation-delay:0.24s;height:32px}
+.voice-wave span:nth-child(5){animation-delay:0.32s;height:14px}.voice-wave span:nth-child(6){animation-delay:0.4s;height:28px}
+.voice-wave span:nth-child(7){animation-delay:0.48s;height:20px}.voice-wave span:nth-child(8){animation-delay:0.56s;height:36px}
+.agent-card{background:rgba(245,158,11,0.04);border:1px solid rgba(245,158,11,0.12);border-radius:10px;padding:1rem;transition:all 0.2s;cursor:pointer}
+.agent-card:hover{background:rgba(245,158,11,0.07);border-color:rgba(245,158,11,0.25);transform:translateY(-1px)}
+.agent-card .agent-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;flex-shrink:0}
+.ai-reasoning{font-size:0.73rem;color:var(--muted);padding:0.6rem;background:rgba(245,158,11,0.03);border-radius:8px;border-left:2px solid var(--accent);margin-top:0.5rem;line-height:1.5}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--surface);border:1px solid var(--accent);border-radius:12px;padding:0.7rem 1rem;font-size:0.78rem;z-index:200;animation:fadeIn 0.3s ease;box-shadow:0 10px 40px rgba(0,0,0,0.5);max-width:380px}
+.loading{display:inline-block;width:14px;height:14px;border:2px solid var(--muted);border-top:2px solid var(--accent);border-radius:50%;animation:spin 0.6s linear infinite;margin-right:0.4rem}
+.call-interface{background:var(--bg);border:2px solid var(--border);border-radius:16px;padding:2rem;text-align:center}
+.call-timer{font-size:2rem;font-weight:700;color:var(--accent);margin:1rem 0}
+@media(max-width:1024px){.content{grid-template-columns:1fr}.sidebar{width:55px;padding:0.4rem}.sidebar .logo,.sidebar .subtitle,.sidebar .section-label,.sidebar button span:not(.badge){display:none}.sidebar button{justify-content:center;padding:0.45rem}}
+</style></head><body>
+<div class="sidebar">
+  <div class="logo">📞 VoiceOS</div>
+  <div class="subtitle">AI Voice Workforce</div>
+  <div class="section-label">Main</div>
+  <button data-panel="dashboard" class="active" onclick="navigate('dashboard')">📊 Dashboard</button>
+  <button data-panel="agents" onclick="navigate('agents')">🤖 Voice Agents</button>
+  <button data-panel="calls" onclick="navigate('calls')">📞 Call Logs</button>
+  <button data-panel="live" onclick="navigate('live')">🎙️ Live Demo</button>
+  <div class="section-label">Insights</div>
+  <button data-panel="analytics" onclick="navigate('analytics')">📈 Analytics</button>
+</div>
+<div class="main">
+  <div class="topbar">
+    <div class="search-box"><input placeholder="Search calls, agents..." id="globalSearch"><kbd>⌘K</kbd></div>
+    <div style="display:flex;align-items:center;gap:0.75rem">
+      <span class="status-pill"><span class="dot"></span> 6 Agents Active</span>
+      <button class="btn btn-primary btn-sm" onclick="navigate('live')">🎙️ Live Demo</button>
+    </div>
+  </div>
+  <div class="content" id="mainContent"></div>
+</div>
+<div id="toastContainer"></div>
+<script>
+var A=[{id:1,name:"Receptionist",role:"Front Desk",calls:142,booked:38,sentiment:4.8,status:"Active",desc:"Answers calls, books appointments 24/7",sample:"Hello, you've reached our office. How can I help?"},{id:2,name:"Sales Rep",role:"Outbound Sales",calls:89,booked:22,sentiment:4.5,status:"Active",desc:"Qualifies leads, pitches, schedules demos",sample:"Hi, I'm calling about your inquiry into our platform."},{id:3,name:"Support Agent",role:"Customer Support",calls:234,booked:0,sentiment:4.7,status:"Active",desc:"Resolves issues, creates tickets",sample:"I understand the issue. Let me resolve this for you."},{id:4,name:"Collections",role:"Accounts Receivable",calls:56,booked:12,sentiment:4.2,status:"Active",desc:"Payment reminders, invoice follow-ups",sample:"This is a courtesy call regarding your invoice."},{id:5,name:"Survey Agent",role:"Feedback",calls:178,booked:0,sentiment:4.9,status:"Active",desc:"NPS surveys, satisfaction polls",sample:"We'd love your feedback. Just 2 minutes."},{id:6,name:"Recruiter",role:"HR & Hiring",calls:45,booked:15,sentiment:4.6,status:"Active",desc:"Candidate screening, interview scheduling",sample:"Thanks for applying! Let's schedule a quick call."}];
+var CL=[{id:1,caller:"John Smith",agent:"Receptionist",duration:"02:18",intent:"Appointment",outcome:"Booked",sentiment:"Positive"},{id:2,caller:"Sarah Johnson",agent:"Sales Rep",duration:"04:32",intent:"Demo Request",outcome:"Meeting Set",sentiment:"Positive"},{id:3,caller:"Mike Brown",agent:"Support Agent",duration:"06:15",intent:"Technical Issue",outcome:"Resolved",sentiment:"Neutral"},{id:4,caller:"Lisa Wong",agent:"Collections",duration:"02:45",intent:"Payment",outcome:"Payment Plan",sentiment:"Positive"},{id:5,caller:"David Lee",agent:"Survey Agent",duration:"01:30",intent:"Feedback",outcome:"Completed",sentiment:"Positive"}];
+function notify(m){var c=document.getElementById("toastContainer");var t=document.createElement("div");t.className="toast";t.textContent=m;c.appendChild(t);setTimeout(function(){t.style.opacity="0";t.style.transition="opacity 0.3s";setTimeout(function(){t.remove()},300)},2200)}
+function navigate(n){var btns=document.querySelectorAll(".sidebar button[data-panel]");for(var i=0;i<btns.length;i++){btns[i].classList.remove("active");if(btns[i].getAttribute("data-panel")===n)btns[i].classList.add("active")}var mc=document.getElementById("mainContent");mc.style.opacity="0";setTimeout(function(){loadPanel(n,mc);mc.style.opacity="1";mc.style.transition="opacity 0.15s"},60)}
+function loadPanel(n,mc){
+  if(n==="dashboard"){
+    mc.innerHTML='<div class="panel full"><h3>📊 Voice Operations Dashboard</h3><div class="stat-grid" id="ds"><div class="stat-card"><div class="num">...</div></div></div></div>';
+    fetch("/api/dashboard-stats").then(function(r){return r.json()}).then(function(d){
+      document.getElementById("ds").innerHTML='<div class="stat-card up"><div class="num">'+d.total+'</div><div class="label">Total Calls</div></div><div class="stat-card up"><div class="num">'+d.booked+'</div><div class="label">Booked/Resolved</div></div><div class="stat-card"><div class="num">'+d.agents+'</div><div class="label">AI Agents</div></div><div class="stat-card"><div class="num">'+d.sentiment+'</div><div class="label">Avg Sentiment</div></div><div class="stat-card up"><div class="num">'+d.saved+'</div><div class="label">Hours Saved</div></div><div class="stat-card"><div class="num">'+d.cost+'</div><div class="label">Monthly Cost</div></div><div class="stat-card up"><div class="num">'+d.resolution+'</div><div class="label">Resolution Rate</div></div>';
+      mc.innerHTML+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem"><div class="panel"><h3>🤖 Active Voice Agents</h3>'+A.map(function(a){return'<div class="agent-card" onclick="navigate(\'agents\')"><div style="display:flex;align-items:center;gap:0.5rem"><div class="agent-dot"></div><div style="flex:1"><b>'+a.name+'</b> — '+a.role+'</div><span class="tag tag-green">Active</span></div><div style="font-size:0.72rem;color:var(--muted);margin-top:0.3rem">'+a.calls+' calls | '+a.booked+' booked | '+a.sentiment+' sentiment</div></div>'}).join("")+'</div><div class="panel"><h3>📞 Recent Calls</h3>'+CL.map(function(c){return'<div style="padding:0.4rem 0;border-bottom:1px solid rgba(255,255,255,0.02);font-size:0.75rem"><b>'+c.caller+'</b> → '+c.agent+'<br><span style="color:var(--muted)">'+c.intent+' · '+c.outcome+' · '+c.duration+'</span></div>'}).join("")+'</div></div>';
+    });
+  }else if(n==="agents"){
+    mc.innerHTML='<div class="panel full"><h3>🤖 Voice Agents</h3><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">'+A.map(function(a){return'<div class="agent-card" onclick="notify(\'Agent: '+a.name+' — '+a.desc+'\')"><div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem"><div class="agent-dot"></div><div style="flex:1"><b>'+a.name+'</b><br><small style="color:var(--muted)">'+a.role+'</small></div></div><div style="font-size:0.72rem;color:var(--muted);line-height:1.6">'+a.desc+'</div><div class="ai-reasoning mt-2" style="font-size:0.7rem"><i>"'+a.sample+'"</i></div><div style="display:flex;gap:0.5rem;margin-top:0.5rem"><span style="font-size:0.7rem;color:var(--muted)">📞 '+a.calls+' calls</span><span style="font-size:0.7rem;color:var(--muted)">✅ '+a.booked+' booked</span><span style="font-size:0.7rem;color:var(--green)">⭐ '+a.sentiment+'</span></div></div>'}).join("")+'</div></div>';
+  }else if(n==="calls"){
+    mc.innerHTML='<div class="panel full"><h3>📞 Call Logs</h3><table><tr><th>Caller</th><th>Agent</th><th>Duration</th><th>Intent</th><th>Outcome</th><th>Sentiment</th></tr>'+CL.map(function(c){return'<tr class="clickable" onclick="notify(\'Call to '+c.caller+' via '+c.agent+': '+c.outcome+'\')"><td><b>'+c.caller+'</b></td><td>'+c.agent+'</td><td>'+c.duration+'</td><td>'+c.intent+'</td><td><span class="tag '+(c.outcome==="Booked"||c.outcome==="Resolved"?"tag-green":"tag-yellow")+'">'+c.outcome+'</span></td><td>'+c.sentiment+'</td></tr>'}).join("")+'</table></div>';
+  }else if(n==="live"){
+    mc.innerHTML='<div class="panel full"><h3>🎙️ Live Demo — Simulate a Call</h3><div class="call-interface"><div class="voice-wave" style="justify-content:center;margin-bottom:1.5rem"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div style="font-size:1.2rem;font-weight:700;margin-bottom:0.5rem">Incoming Call</div><div id="liveCaller" style="color:var(--muted);margin-bottom:1rem">Select an agent below to start</div><div class="call-timer" id="liveTimer">00:00</div><div id="liveTranscript" style="font-size:0.8rem;color:var(--muted);min-height:60px;line-height:1.6;margin:1rem 0"></div><div style="display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap">'+A.map(function(a){return'<button class="btn btn-outline btn-sm" onclick="simulateCall(\''+a.name+'\')">📞 Call '+a.name+'</button>'}).join("")+'</div></div></div>';
+  }else if(n==="analytics"){
+    mc.innerHTML='<div class="panel full"><h3>📈 Voice Analytics</h3><div class="stat-grid"><div class="stat-card up"><div class="num">744</div><div class="label">Total Calls</div></div><div class="stat-card"><div class="num">87</div><div class="label">Booked</div></div><div class="stat-card up"><div class="num">4.7</div><div class="label">Avg Sentiment</div></div><div class="stat-card up"><div class="num">42h</div><div class="label">Hours Saved</div></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem"><div class="panel"><h3>💰 Cost Comparison</h3><div class="metric-row"><span>VoiceOS AI</span><span style="color:var(--green);font-weight:600">₹0/month</span></div><div class="metric-row"><span>6 Human Agents</span><span>₹9L/month</span></div><div class="metric-row"><span>Annual Savings</span><span style="color:var(--green);font-weight:600">₹1.08 Cr</span></div></div><div class="panel"><h3>🤖 Agent Utilization</h3>'+A.map(function(a){return'<div class="metric-row"><span>'+a.name+'</span><span>'+a.calls+' calls</span></div>'}).join("")+'</div></div></div>';
+  }
+}
+async function simulateCall(agent){
+  document.getElementById("liveCaller").textContent="Calling "+agent+"...";
+  document.getElementById("liveTranscript").innerHTML='<span class="loading"></span> Connecting...';
+  var sec=0;var timer=setInterval(function(){sec++;var m=Math.floor(sec/60);var s=sec%60;document.getElementById("liveTimer").textContent=(m<10?"0"+m:m)+":"+(s<10?"0"+s:s)},1000);
+  try{
+    var r=await fetch("/api/simulate-call?agent="+encodeURIComponent(agent));
+    var d=await r.json();
+    clearInterval(timer);
+    document.getElementById("liveCaller").textContent=agent+" — Call Connected";
+    document.getElementById("liveTranscript").innerHTML='<b>🤖 '+agent+':</b> '+d.response;
+    notify("Call with "+agent+" completed");
+  }catch(e){clearInterval(timer);document.getElementById("liveTranscript").innerHTML="Call simulated"}
+}
+navigate("dashboard");
+</script></body></html>
